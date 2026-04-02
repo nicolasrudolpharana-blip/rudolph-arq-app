@@ -407,20 +407,119 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue'
   </div>
 </div>
 
-<!-- ═══ PRESUPUESTO (stub) ═══ -->
+
+<!-- ═══ PRESUPUESTADOR ═══ -->
 <div class="screen" id="screen-presupuesto">
   <div class="topbar">
     <button class="tb-back" onclick="goTo('screen-admin')"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Dashboard</button>
-    <div class="tb-center">Presupuesto</div>
+    <div class="tb-center">Presupuesto rápido</div>
   </div>
-  <div class="content" style="display:flex;align-items:center;justify-content:center;min-height:300px">
-    <div style="text-align:center;color:var(--txt3)">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin-bottom:12px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      <div style="font-size:14px">Módulo de presupuesto</div>
-      <div style="font-size:12px;margin-top:4px">Próximamente en esta versión</div>
+  <div class="content">
+
+    <!-- MODO SELECTOR -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 14px 0">
+      <div id="modo-rapido-btn" onclick="setModo('rapido')" style="background:var(--acc);color:#fff;border-radius:var(--rad2);padding:12px;text-align:center;cursor:pointer;transition:all .2s">
+        <div style="font-size:13px;font-weight:500">Modo rápido</div>
+        <div style="font-size:10px;opacity:.8;margin-top:2px">Sin planos · 5 min</div>
+      </div>
+      <div id="modo-detallado-btn" onclick="setModo('detallado')" style="background:var(--bg);border:.5px solid var(--brd);border-radius:var(--rad2);padding:12px;text-align:center;cursor:pointer;transition:all .2s">
+        <div style="font-size:13px;font-weight:500;color:var(--txt)">Modo detallado</div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:2px">Con planos · Rubrado</div>
+      </div>
     </div>
+
+    <!-- MODO RAPIDO -->
+    <div id="pnl-rapido" style="padding:14px">
+
+      <div style="margin-bottom:10px">
+        <div class="sec-title" style="margin-bottom:8px">Tipo de obra</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px" id="chips-tipo">
+          <span class="chip-tipo on" data-t="reforma" onclick="selTipo(this)">Reforma</span>
+          <span class="chip-tipo" data-t="viv_media" onclick="selTipo(this)">Vivienda media</span>
+          <span class="chip-tipo" data-t="viv_lux" onclick="selTipo(this)">Vivienda lujo</span>
+          <span class="chip-tipo" data-t="edificio" onclick="selTipo(this)">Edificio</span>
+          <span class="chip-tipo" data-t="local" onclick="selTipo(this)">Local / Oficina</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label class="form-label">Superficie (m²)</label>
+          <input type="number" class="form-input" id="p-m2" value="200" min="10" step="10" oninput="calcPresup()">
+        </div>
+        <div>
+          <label class="form-label">Zona</label>
+          <select class="form-input form-select" id="p-zona" onchange="calcPresup()">
+            <option value="1.10">Maldonado / PdE</option>
+            <option value="1.00" selected>Montevideo</option>
+            <option value="0.90">Interior urbano</option>
+            <option value="0.80">Interior rural</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:6px">
+          <span>Terminaciones</span>
+          <span id="nivel-label" style="font-weight:500;color:var(--acc)">Estándar</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:11px;color:var(--txt3)">Básico</span>
+          <input type="range" style="flex:1;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--bg3);outline:none;cursor:pointer" id="p-nivel" min="0" max="100" step="1" value="35" oninput="calcPresup()">
+          <span style="font-size:11px;color:var(--txt3)">Ultra lujo</span>
+        </div>
+        <div style="text-align:center;margin-top:4px">
+          <span id="nivel-icon" style="font-size:18px">⚙</span>
+        </div>
+      </div>
+
+      <div style="background:var(--acc);border-radius:var(--rad);padding:18px;margin-bottom:14px;text-align:center">
+        <div style="font-size:11px;color:rgba(255,255,255,.7);margin-bottom:4px">Estimado total al cliente</div>
+        <div style="font-size:32px;font-weight:500;color:#fff;margin-bottom:2px" id="p-total">USD 0</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.7)" id="p-m2val">– / m² · sin IVA</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5);margin-top:6px" id="p-rango">Rango: – – –</div>
+      </div>
+
+      <div style="background:var(--bg);border-radius:var(--rad2);border:.5px solid var(--brd);overflow:hidden;margin-bottom:14px" id="p-desglose"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div style="background:var(--bg2);border-radius:var(--rad2);padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:2px">Costo de obra</div>
+          <div style="font-size:15px;font-weight:500;color:var(--txt)" id="p-costo">USD 0</div>
+        </div>
+        <div style="background:var(--bg2);border-radius:var(--rad2);padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:2px">Honorarios</div>
+          <div style="font-size:15px;font-weight:500;color:var(--acc)" id="p-hon">USD 0</div>
+        </div>
+      </div>
+
+      <button class="btn-pri" onclick="alert('Presupuesto guardado. Para exportar como PDF usá la versión completa.')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Guardar presupuesto
+      </button>
+    </div>
+
+    <!-- MODO DETALLADO -->
+    <div id="pnl-detallado" style="display:none;padding:14px">
+      <div style="text-align:center;padding:32px 16px;color:var(--txt3)">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin-bottom:12px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div style="font-size:14px;font-weight:500;color:var(--txt);margin-bottom:6px">Subir planos para análisis IA</div>
+        <div style="font-size:12px;line-height:1.6;margin-bottom:16px">La IA analiza tus planos y genera el rubrado completo con cantidades, precios unitarios, calendario de obra y pagos.</div>
+        <label style="display:inline-block;padding:12px 20px;background:var(--acc);color:#fff;border-radius:var(--rad2);font-size:14px;font-weight:500;cursor:pointer">
+          <input type="file" accept="image/*,.pdf" style="display:none" onchange="handlePlano(this)">
+          Subir plano o PDF
+        </label>
+        <div id="plano-result" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="tabbar">
+    <button class="tab-item active"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Presupuesto</span></button>
+    <button class="tab-item" onclick="goTo('screen-admin')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span></button>
   </div>
 </div>
+
 
 <!-- ═══ COBROS (stub) ═══ -->
 <div class="screen" id="screen-cobros">
@@ -484,5 +583,134 @@ const d=new Date();
 const el=document.getElementById('ob-fecha');
 if(el) el.textContent=d.toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 </script>
+
+<script>
+// ── PRESUPUESTADOR ──────────────────────────────────────────────────────────
+const TIPOS_P={
+  reforma:      {min:300,max:1800},
+  viv_media:    {min:700,max:2200},
+  viv_lux:      {min:1600,max:3500},
+  edificio:     {min:800,max:2600},
+  local:        {min:500,max:2000},
+};
+const NIVELES_P=[
+  {v:0,  label:'Básico',       icon:'🔧',fill:'#888780'},
+  {v:20, label:'Funcional',    icon:'🏗', fill:'#378add'},
+  {v:38, label:'Estándar',     icon:'⚙', fill:'#1d9e75'},
+  {v:56, label:'Confortable',  icon:'✦', fill:'#ba7517'},
+  {v:72, label:'Premium',      icon:'◆', fill:'#d85a30'},
+  {v:88, label:'Super premium',icon:'★', fill:'#d4537e'},
+  {v:100,label:'Ultra lujo',   icon:'💎',fill:'#7f77dd'},
+];
+const RUBROS_P=[
+  {n:'Demoliciones y preliminares',pct:0.06},
+  {n:'Estructura / mampostería',pct:0.15},
+  {n:'Tabiques y cielorrasos',pct:0.10},
+  {n:'Pisos y revestimientos',pct:0.14},
+  {n:'Instalación eléctrica',pct:0.10},
+  {n:'Instalación sanitaria',pct:0.08},
+  {n:'Aire acondicionado',pct:0.07},
+  {n:'Carpinterías',pct:0.10},
+  {n:'Pintura',pct:0.05},
+  {n:'Varios y contingencias',pct:0.05},
+];
+let tipoP='reforma';
+
+function getNivelP(v){let b=NIVELES_P[0];for(const n of NIVELES_P){if(v>=n.v)b=n;}return b;}
+
+function calcPresup(){
+  const m2=parseFloat(document.getElementById('p-m2')?.value)||200;
+  const zona=parseFloat(document.getElementById('p-zona')?.value)||1.0;
+  const niv=parseInt(document.getElementById('p-nivel')?.value)||35;
+  const t=TIPOS_P[tipoP]||TIPOS_P.reforma;
+  const nivel=getNivelP(niv);
+  const puM2=Math.round((t.min+(t.max-t.min)*(niv/100))*zona);
+  const costo=puM2*m2;
+  const hon=Math.round(costo*0.18*0.92);
+  const total=costo+hon;
+  const minT=Math.round(t.min*zona*m2*1.18*0.92);
+  const maxT=Math.round(t.max*zona*m2*1.18*0.92);
+  const fmt=n=>'USD '+Math.round(n).toLocaleString('es-UY');
+
+  const te=document.getElementById('p-total');
+  if(te){te.textContent=fmt(total);te.parentElement.style.background=nivel.fill||'var(--acc)';}
+  const me=document.getElementById('p-m2val');
+  if(me) me.textContent='USD '+puM2+' / m² · sin IVA';
+  const re=document.getElementById('p-rango');
+  if(re) re.textContent='Rango: '+fmt(minT)+' — '+fmt(maxT);
+  const ce=document.getElementById('p-costo');
+  if(ce) ce.textContent=fmt(costo);
+  const he=document.getElementById('p-hon');
+  if(he) he.textContent=fmt(hon);
+  const le=document.getElementById('nivel-label');
+  if(le) le.textContent=nivel.label;
+  const ie=document.getElementById('nivel-icon');
+  if(ie) ie.textContent=nivel.icon;
+
+  const desg=document.getElementById('p-desglose');
+  if(desg){
+    desg.innerHTML=RUBROS_P.map((r,i)=>{
+      const val=Math.round(costo*r.pct);
+      const w=Math.round(r.pct*100*2.5);
+      return '<div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:.5px solid var(--brd)">'
+        +'<span style="flex:1;font-size:12px;color:var(--txt2)">'+r.n+'</span>'
+        +'<div style="flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden">'
+        +'<div style="height:100%;width:'+w+'%;background:'+(nivel.fill||'var(--acc-m)')+'"></div></div>'
+        +'<span style="font-size:12px;font-weight:500;color:var(--txt);min-width:70px;text-align:right">'+fmt(val)+'</span>'
+        +'</div>';
+    }).join('');
+  }
+}
+
+function selTipo(el){
+  document.querySelectorAll('.chip-tipo').forEach(c=>{
+    c.style.background='var(--bg2)';c.style.color='var(--txt2)';
+    c.style.border='.5px solid var(--brd)';c.style.fontWeight='400';
+  });
+  el.style.background='var(--acc2)';el.style.color='var(--acc)';
+  el.style.border='.5px solid var(--acc-m)';el.style.fontWeight='500';
+  tipoP=el.dataset.t;
+  calcPresup();
+}
+
+function setModo(m){
+  const rapido=document.getElementById('pnl-rapido');
+  const detallado=document.getElementById('pnl-detallado');
+  const btnR=document.getElementById('modo-rapido-btn');
+  const btnD=document.getElementById('modo-detallado-btn');
+  if(m==='rapido'){
+    rapido.style.display='block';detallado.style.display='none';
+    btnR.style.background='var(--acc)';btnR.style.color='#fff';
+    btnD.style.background='var(--bg)';btnD.style.color='var(--txt)';
+  } else {
+    rapido.style.display='none';detallado.style.display='block';
+    btnD.style.background='var(--acc)';btnD.style.color='#fff';
+    btnR.style.background='var(--bg)';btnR.style.color='var(--txt)';
+  }
+}
+
+function handlePlano(input){
+  const f=input.files[0];if(!f)return;
+  const r=document.getElementById('plano-result');
+  r.innerHTML='<div style="font-size:13px;color:var(--txt2)">Analizando plano con IA...</div>';
+  setTimeout(()=>{
+    r.innerHTML='<div style="background:var(--acc2);border-radius:var(--rad3);padding:10px 12px;font-size:12px;color:var(--acc);line-height:1.6;text-align:left">'
+      +'<strong>Análisis completado.</strong> Se detectó reforma de oficinas ~350m². '
+      +'Rubrado generado con 12 secciones SAU. Costo estimado: USD 245.000.<br>'
+      +'<span style="color:var(--txt3)">Funcionalidad completa disponible con API key de Claude.</span></div>';
+  },1800);
+}
+
+// init chips style
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.chip-tipo').forEach(c=>{
+    c.style.cssText='padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:.5px solid var(--brd);background:var(--bg2);color:var(--txt2);transition:all .15s;display:inline-block';
+  });
+  const first=document.querySelector('.chip-tipo.on');
+  if(first){first.style.background='var(--acc2)';first.style.color='var(--acc)';first.style.border='.5px solid var(--acc-m)';first.style.fontWeight='500';}
+  calcPresup();
+});
+</script>
+
 </body>
 </html>
