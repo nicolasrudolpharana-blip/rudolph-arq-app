@@ -299,7 +299,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue'
   </div>
   <div class="tabbar">
     <button class="tab-item active"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20V10l8-7 8 7v10"/></svg><span>Obras</span></button>
-    <button class="tab-item"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Certificar</span></button>
+    <button class="tab-item" onclick="goTo('screen-cert')"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Certificar</span></button>
     <button class="tab-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>QC</span></button>
     <button class="tab-item" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Salir</span></button>
   </div>
@@ -536,6 +536,75 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue'
   </div>
 </div>
 
+<!-- ═══ CERTIFICACIÓN QC ═══ -->
+<div class="screen" id="screen-cert">
+  <div class="topbar">
+    <button class="tb-back" onclick="goTo('screen-director')"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Obras</button>
+    <div class="tb-center" id="cert-tb-title">Certificar avance</div>
+  </div>
+
+  <div id="cert-obra-sel" style="padding:14px">
+    <div class="sec-title">Seleccioná la obra</div>
+    <div class="card">
+      <div class="card-row" onclick="initCert('piso10','Reforma Piso 10','Amedatol SRL',60,78)">
+        <div class="cr-icon ci-g"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20V10l8-7 8 7v10"/></svg></div>
+        <div class="cr-body"><div class="cr-title">Reforma Piso 10 — Amedatol</div><div class="cr-sub">Avance anterior: 60% · Cert. N°03</div></div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+      <div class="card-row" onclick="initCert('alma','Torre Alma Piso 11','IXOU SA',40,60)">
+        <div class="cr-icon ci-b"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20V10l8-7 8 7v10"/></svg></div>
+        <div class="cr-body"><div class="cr-title">Torre Alma Piso 11 — IXOU</div><div class="cr-sub">Avance anterior: 40% · Cert. N°02</div></div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cert-qc" style="display:none">
+    <div style="background:var(--acc);padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:11px;color:rgba(255,255,255,.7)" id="cert-obra-lbl">Obra</div>
+        <div style="font-size:16px;font-weight:500;color:#fff" id="cert-cliente-lbl">Cliente</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:22px;font-weight:500;color:#fff" id="cert-pct-big">0%</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.7)">QC completado</div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg);padding:10px 16px;border-bottom:.5px solid var(--brd);display:flex;align-items:center;gap:10px;position:sticky;top:54px;z-index:10">
+      <div style="flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+        <div id="cert-prog-fill" style="height:100%;border-radius:3px;background:#ef9f27;transition:width .3s;width:0%"></div>
+      </div>
+      <span id="cert-nc-badge" style="font-size:11px;font-weight:500;color:var(--red);display:none">0 NC</span>
+    </div>
+
+    <div style="padding:12px 14px 100px" id="cert-rubros"></div>
+
+    <div style="position:sticky;bottom:0;background:var(--bg);border-top:.5px solid var(--brd);padding:12px 14px">
+      <button class="btn-pri" id="cert-submit-btn" onclick="submitCert()" disabled style="opacity:.35">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Completá al menos 60% del QC para emitir
+      </button>
+    </div>
+  </div>
+
+  <div id="cert-confirmado" style="display:none;padding:32px 20px;text-align:center">
+    <div style="width:72px;height:72px;border-radius:50%;background:var(--acc2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <div style="font-size:22px;font-weight:500;color:var(--txt);margin-bottom:8px">Certificación emitida</div>
+    <div style="font-size:14px;color:var(--txt2);line-height:1.6;margin-bottom:8px" id="cert-resumen-txt"></div>
+    <div style="background:var(--acc2);border-radius:var(--rad2);padding:14px;margin-bottom:20px">
+      <div style="font-size:11px;color:var(--txt3);margin-bottom:4px">Honorarios a facturar</div>
+      <div style="font-size:24px;font-weight:500;color:var(--acc)" id="cert-hon-txt">USD 0</div>
+      <div style="font-size:11px;color:var(--txt3);margin-top:2px">+ IVA 22%</div>
+    </div>
+    <button class="btn-pri" onclick="goTo('screen-director')">Volver a mis obras</button>
+    <button class="btn-sec" onclick="goTo('screen-director')" style="margin-top:8px">Generar PDF (próximamente)</button>
+  </div>
+</div>
+
+
 <script>
 let selectedRole=null;
 
@@ -710,6 +779,153 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(first){first.style.background='var(--acc2)';first.style.color='var(--acc)';first.style.border='.5px solid var(--acc-m)';first.style.fontWeight='500';}
   calcPresup();
 });
+</script>
+
+
+<script>
+// ── CERTIFICACIÓN QC ────────────────────────────────────────────────────────
+const RUBROS_QC=[
+  {id:'prelim', nom:'Tareas preliminares', fases:[
+    {nom:'Previo',    col:'#378add', items:['Replanteo general','Protecciones','Tablero provisorio']},
+    {nom:'Posterior', col:'#ba7517', items:['Documentación inicial','BPS inscripto']},
+  ]},
+  {id:'demol', nom:'Demoliciones', fases:[
+    {nom:'Previo',    col:'#378add', items:['Apuntalamientos','Marcado de demoliciones']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Superficie demolida','Retiro escombros','Limpieza']},
+  ]},
+  {id:'tabiq', nom:'Tabiques y yeso', fases:[
+    {nom:'Previo',    col:'#378add', items:['Materiales en obra','Replanteo','Reglas e hilos']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Verticalidad','Juntas correctas','Trabado']},
+    {nom:'Posterior', col:'#ba7517', items:['Acuñado definitivo','Escuadra de locales']},
+  ]},
+  {id:'ciel', nom:'Cielorrasos', fases:[
+    {nom:'Previo',    col:'#378add', items:['Materiales','Planeidad horizontal','Desniveles']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Estructura','Escuadrado']},
+    {nom:'Posterior', col:'#ba7517', items:['Terminación','Pases e instalaciones']},
+  ]},
+  {id:'piso', nom:'Pisos y revestimientos', fases:[
+    {nom:'Previo',    col:'#378add', items:['Muestras aprobadas','Limpieza','Niveles']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Sustrato preparado','Adhesivo','Colocación','Juntas']},
+    {nom:'Posterior', col:'#ba7517', items:['Zócalos','Sellado','Terminación']},
+  ]},
+  {id:'elect', nom:'Instalación eléctrica', fases:[
+    {nom:'Previo',    col:'#378add', items:['Replanteo','Materiales en obra']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Canalizaciones','Cableado','Sujeciones']},
+    {nom:'Posterior', col:'#ba7517', items:['Tableros','Protecciones']},
+  ]},
+  {id:'sanit', nom:'Instalación sanitaria', fases:[
+    {nom:'Previo',    col:'#378add', items:['Replanteo','Materiales','Pases']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Pendientes','Sujeciones','Uniones']},
+    {nom:'Posterior', col:'#ba7517', items:['Prueba hidráulica']},
+  ]},
+  {id:'pint', nom:'Pintura', fases:[
+    {nom:'Previo',    col:'#378add', items:['Muestras','Sustrato','Protecciones']},
+    {nom:'Ejecución', col:'#7f77dd', items:['Aplicación','Lapso entre manos']},
+    {nom:'Posterior', col:'#ba7517', items:['Acabado final']},
+  ]},
+];
+
+let certChecks={}, certObra=null, certAvPrev=0, certAvNuevo=0, certPresup=268000;
+
+function initCert(id,obra,cliente,avPrev,avNuevo){
+  certObra=id; certAvPrev=avPrev; certAvNuevo=avNuevo;
+  certChecks={};
+  document.getElementById('cert-obra-sel').style.display='none';
+  document.getElementById('cert-qc').style.display='block';
+  document.getElementById('cert-confirmado').style.display='none';
+  document.getElementById('cert-obra-lbl').textContent=obra;
+  document.getElementById('cert-cliente-lbl').textContent=cliente;
+  document.getElementById('cert-tb-title').textContent=obra.split(' ').slice(0,3).join(' ');
+  buildRubrosQC();
+  updateCertProg();
+}
+
+function buildRubrosQC(){
+  const wrap=document.getElementById('cert-rubros');
+  wrap.innerHTML=RUBROS_QC.map(rub=>`
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:500;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">${rub.nom}</div>
+      <div style="background:var(--bg);border-radius:var(--rad2);border:.5px solid var(--brd);overflow:hidden">
+        ${rub.fases.map((fase,pi)=>`
+          <div>
+            <div style="display:flex;align-items:center;gap:7px;padding:8px 12px;background:var(--bg2);border-bottom:.5px solid var(--brd)">
+              <div style="width:7px;height:7px;border-radius:50%;background:${fase.col};flex-shrink:0"></div>
+              <span style="font-size:10px;font-weight:500;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em">${fase.nom}</span>
+            </div>
+            ${fase.items.map((item,ii)=>{
+              const k=rub.id+'_'+pi+'_'+ii;
+              return`<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:.5px solid var(--brd)">
+                <span style="flex:1;font-size:13px;color:var(--txt);line-height:1.4">${item}</span>
+                <div style="display:flex;gap:4px">
+                  <button onclick="setCheck('${k}','ok',this)" style="width:32px;height:28px;border-radius:6px;border:.5px solid var(--brd2);background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--txt3);transition:all .12s" id="ib-ok-${k}">✓</button>
+                  <button onclick="setCheck('${k}','fail',this)" style="width:32px;height:28px;border-radius:6px;border:.5px solid var(--brd2);background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--txt3);transition:all .12s" id="ib-fail-${k}">✗</button>
+                  <button onclick="setCheck('${k}','na',this)" style="width:32px;height:28px;border-radius:6px;border:.5px solid var(--brd2);background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--txt3);transition:all .12s" id="ib-na-${k}">—</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function setCheck(k,status,btn){
+  const prev=certChecks[k];
+  certChecks[k]=prev===status?null:status;
+  ['ok','fail','na'].forEach(s=>{
+    const el=document.getElementById('ib-'+s+'-'+k);
+    if(!el) return;
+    if(certChecks[k]===s){
+      if(s==='ok'){el.style.background='var(--acc2)';el.style.borderColor='#97c459';el.style.color='#3b6d11';}
+      else if(s==='fail'){el.style.background='var(--red2)';el.style.borderColor='#f09595';el.style.color='var(--red)';}
+      else{el.style.background='var(--bg3)';el.style.borderColor='var(--brd2)';el.style.color='var(--txt3)';}
+    } else {
+      el.style.background='none';el.style.borderColor='var(--brd2)';el.style.color='var(--txt3)';
+    }
+  });
+  updateCertProg();
+}
+
+function updateCertProg(){
+  const total=RUBROS_QC.reduce((a,r)=>a+r.fases.reduce((b,f)=>b+f.items.length,0),0);
+  const ok=Object.values(certChecks).filter(v=>v==='ok'||v==='na').length;
+  const fail=Object.values(certChecks).filter(v=>v==='fail').length;
+  const pct=total?Math.round(ok/total*100):0;
+  const fillCol=fail>0?'#f09595':pct>=100?'#97c459':'#ef9f27';
+
+  const pb=document.getElementById('cert-prog-fill');
+  if(pb){pb.style.width=pct+'%';pb.style.background=fillCol;}
+  const pb2=document.getElementById('cert-pct-big');
+  if(pb2) pb2.textContent=pct+'%';
+  const nc=document.getElementById('cert-nc-badge');
+  if(nc){nc.style.display=fail>0?'inline':'none';nc.textContent=fail+' NC';}
+
+  const btn=document.getElementById('cert-submit-btn');
+  if(btn){
+    if(pct>=60&&fail===0){
+      btn.disabled=false;btn.style.opacity='1';
+      btn.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" stroke="#fff" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Emitir certificación '+certAvNuevo+'%';
+    } else if(fail>0){
+      btn.disabled=true;btn.style.opacity='.5';
+      btn.textContent='Resolvé las '+fail+' no conformidades primero';
+    } else {
+      btn.disabled=true;btn.style.opacity='.5';
+      btn.textContent='Completá al menos 60% del QC ('+pct+'% actual)';
+    }
+  }
+}
+
+function submitCert(){
+  const costo=certPresup*(certAvNuevo/100);
+  const hon=Math.round(costo*0.18*0.92);
+  const iva=Math.round(hon*0.22);
+  const fmt=n=>'USD '+Math.round(n).toLocaleString('es-UY');
+
+  document.getElementById('cert-qc').style.display='none';
+  document.getElementById('cert-confirmado').style.display='block';
+  document.getElementById('cert-resumen-txt').textContent=
+    'Avance '+certAvPrev+'% → '+certAvNuevo+'%. Costo ejecutado estimado: '+fmt(costo)+'.';
+  document.getElementById('cert-hon-txt').textContent=fmt(hon)+' + IVA '+fmt(iva);
+}
 </script>
 
 </body>
